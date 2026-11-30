@@ -122,6 +122,17 @@ pub enum Error {
     #[error("Dynamic loading error: {0}")]
     Libloading(#[from] libloading::Error),
 
+    #[cfg(any(
+        feature = "dlopen_tensorrt_rtx",
+        feature = "dlopen_tensorrt_onnxparser"
+    ))]
+    #[error("Failed to load a default library for TensorRT: {error}. The library name attempted to load was {libname:?}")]
+    FailedToLoadDefaultLib {
+        #[source]
+        error: Box<Error>,
+        libname: String,
+    },
+
     #[error("Would unwrap a poisened lock")]
     LockPoisining,
 

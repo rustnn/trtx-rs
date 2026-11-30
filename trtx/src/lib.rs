@@ -181,6 +181,41 @@ pub(crate) static TRTLIB: std::sync::RwLock<Option<libloading::Library>> =
     std::sync::RwLock::new(None);
 
 #[cfg(feature = "dlopen_tensorrt_rtx")]
+pub(crate) fn default_tensorrt_rtx_library_name() -> String {
+    unsafe {
+        if cfg!(unix) {
+            if cfg!(feature = "enterprise") {
+                "libnvinfer.so".to_string()
+            } else {
+                use trtx_sys::{
+                    get_tensorrt_major_version, get_tensorrt_minor_version,
+                    get_tensorrt_patch_version,
+                };
+                format!(
+                    "libtensorrt_rtx.so.{}.{}.{}",
+                    get_tensorrt_major_version(),
+                    get_tensorrt_minor_version(),
+                    get_tensorrt_patch_version()
+                )
+            }
+        } else {
+            if cfg!(feature = "enterprise") {
+                "nvinfer.dll".to_string()
+            } else {
+                use trtx_sys::{get_tensorrt_major_version, get_tensorrt_minor_version};
+
+                // yes, this uses the version from tensort and not nvonnxparser version
+                format!(
+                    "tensorrt_rtx_{}_{}.dll",
+                    get_tensorrt_major_version(),
+                    get_tensorrt_minor_version()
+                )
+            }
+        }
+    }
+}
+
+#[cfg(feature = "dlopen_tensorrt_rtx")]
 pub fn dynamically_load_tensorrt(_filename: Option<impl AsFilename>) -> Result<()> {
     #[cfg(not(any(feature = "link_tensorrt_rtx", feature = "mock")))]
     {
@@ -193,47 +228,21 @@ pub fn dynamically_load_tensorrt(_filename: Option<impl AsFilename>) -> Result<(
             let lib = if let Some(filename) = _filename {
                 debug!("Loading library TensorRT library");
                 unsafe { libloading::Library::new(filename) }
+                    .inspect_err(|e| warn!("Failed to load TensorRT library: {e:?}"))?
             } else {
                 unsafe {
-                    libloading::Library::new({
-                        let filename = if cfg!(unix) {
-                            if cfg!(feature = "enterprise") {
-                                "libnvinfer.so".to_string()
-                            } else {
-                                use trtx_sys::{
-                                    get_tensorrt_major_version, get_tensorrt_minor_version,
-                                    get_tensorrt_patch_version,
-                                };
-                                format!(
-                                    "libtensorrt_rtx.so.{}.{}.{}",
-                                    get_tensorrt_major_version(),
-                                    get_tensorrt_minor_version(),
-                                    get_tensorrt_patch_version()
-                                )
-                            }
-                        } else {
-                            if cfg!(feature = "enterprise") {
-                                "nvinfer.dll".to_string()
-                            } else {
-                                use trtx_sys::{
-                                    get_tensorrt_major_version, get_tensorrt_minor_version,
-                                };
+                    use crate::Error::FailedToLoadDefaultLib;
 
-                                // yes, this uses the version from tensort and not nvonnxparser version
-                                format!(
-                                    "tensorrt_rtx_{}_{}.dll",
-                                    get_tensorrt_major_version(),
-                                    get_tensorrt_minor_version()
-                                )
-                            }
-                        };
-
-                        debug!("Loading library {filename} as TensorRT library");
-                        filename
-                    })
+                    let filename = default_tensorrt_rtx_library_name();
+                    debug!("Loading library {filename} as TensorRT library");
+                    libloading::Library::new(&filename)
+                        .map_err(|e| FailedToLoadDefaultLib {
+                            error: Box::new(e.into()),
+                            libname: filename.clone(),
+                        })
+                        .inspect_err(|e| warn!("Failed to load TensorRT library: {e:?}"))?
                 }
-            }
-            .inspect_err(|e| warn!("Failed to load TensorRT library: {e:?}"))?;
+            };
 
             *write = Some(lib);
         }
@@ -245,6 +254,40 @@ pub fn dynamically_load_tensorrt(_filename: Option<impl AsFilename>) -> Result<(
 #[cfg(not(any(feature = "link_tensorrt_onnxparser", feature = "mock")))]
 pub(crate) static TRT_ONNXPARSER_LIB: std::sync::RwLock<Option<libloading::Library>> =
     std::sync::RwLock::new(None);
+
+#[cfg(feature = "dlopen_tensorrt_onnxparser")]
+pub(crate) fn default_tensorrt_onnxparser_library_name() -> String {
+    unsafe {
+        if cfg!(unix) {
+            if cfg!(feature = "enterprise") {
+                "libnvonnxparser.so".to_string()
+            } else {
+                use trtx_sys::{
+                    get_tensorrt_major_version, get_tensorrt_minor_version,
+                    get_tensorrt_patch_version,
+                };
+                format!(
+                    "libtensorrt_onnxparser_rtx.so.{}.{}.{}",
+                    get_tensorrt_major_version(),
+                    get_tensorrt_minor_version(),
+                    get_tensorrt_patch_version()
+                )
+            }
+        } else {
+            if cfg!(feature = "enterprise") {
+                "nvonnxparser.dll".to_string()
+            } else {
+                use trtx_sys::{get_tensorrt_major_version, get_tensorrt_minor_version};
+
+                format!(
+                    "tensorrt_onnxparser_rtx_{}_{}.dll",
+                    get_tensorrt_major_version(),
+                    get_tensorrt_minor_version()
+                )
+            }
+        }
+    }
+}
 
 #[cfg(feature = "dlopen_tensorrt_onnxparser")]
 pub fn dynamically_load_tensorrt_onnxparser(_filename: Option<impl AsFilename>) -> Result<()> {
@@ -259,46 +302,21 @@ pub fn dynamically_load_tensorrt_onnxparser(_filename: Option<impl AsFilename>) 
         let lib = if let Some(filename) = _filename {
             debug!("Loading library TensorRT onnxparser library",);
             unsafe { libloading::Library::new(filename) }
+                .inspect_err(|e| warn!("Failed to load TensorRT onnxparser library: {e:?}"))?
         } else {
             unsafe {
-                libloading::Library::new({
-                    let filename = if cfg!(unix) {
-                        if cfg!(feature = "enterprise") {
-                            "libnvonnxparser.so".to_string()
-                        } else {
-                            use trtx_sys::{
-                                get_tensorrt_major_version, get_tensorrt_minor_version,
-                                get_tensorrt_patch_version,
-                            };
-                            format!(
-                                "libtensorrt_onnxparser_rtx.so.{}.{}.{}",
-                                get_tensorrt_major_version(),
-                                get_tensorrt_minor_version(),
-                                get_tensorrt_patch_version()
-                            )
-                        }
-                    } else {
-                        if cfg!(feature = "enterprise") {
-                            "nvonnxparser.dll".to_string()
-                        } else {
-                            use trtx_sys::{
-                                get_tensorrt_major_version, get_tensorrt_minor_version,
-                            };
+                use crate::Error::FailedToLoadDefaultLib;
 
-                            format!(
-                                "tensorrt_onnxparser_rtx_{}_{}.dll",
-                                get_tensorrt_major_version(),
-                                get_tensorrt_minor_version()
-                            )
-                        }
-                    };
-
-                    debug!("Loading library {filename} as TensorRT onnxparser library");
-                    filename
-                })
+                let filename = default_tensorrt_onnxparser_library_name();
+                debug!("Loading library {filename} as TensorRT onnxparser library");
+                libloading::Library::new(&filename)
+                    .map_err(|e| FailedToLoadDefaultLib {
+                        error: Box::new(e.into()),
+                        libname: filename.clone(),
+                    })
+                    .inspect_err(|e| warn!("Failed to load TensorRT onnxparser library: {e:?}"))?
             }
-        }
-        .inspect_err(|e| warn!("Failed to load TensorRT onnxparser library: {e:?}"))?;
+        };
 
         *write = Some(lib);
     }
