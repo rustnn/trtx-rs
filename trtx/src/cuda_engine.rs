@@ -22,6 +22,13 @@ use trtx_sys::{
 };
 use trtx_sys::{TensorFormat, TensorLocation};
 
+/// SAFETY: It is safe in the C++ API to transfer ownership of ICudaEngine to a different
+/// thread and to destroy ICudaEngine on a different thread.
+///
+/// Methods that could trigger CUDA or weight usage after this object has been dropped are already marked G`unsafe`
+/// with the contract to not use this object after destruction.
+unsafe impl Send for CudaEngine<'_> {}
+
 /// [`nvinfer1::ISerializationConfig`] — C++ [`nvinfer1::ISerializationConfig`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1_i_serialization_config.html).
 pub struct SerializationConfig<'cuda_engine> {
     inner: UniquePtr<nvinfer1::ISerializationConfig>,

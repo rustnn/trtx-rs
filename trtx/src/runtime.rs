@@ -291,7 +291,7 @@ mod tests {
     use crate::logger::Logger;
     #[cfg(all(feature = "v_1_6", not(feature = "enterprise")))]
     use crate::SeekPosition;
-    use crate::{DataType, ElementWiseOperation, Runtime};
+    use crate::{CudaEngine, DataType, ElementWiseOperation, Runtime};
     use cudarc::driver::{CudaContext, CudaSlice, DevicePtrMut};
     use tracing::level_filters::LevelFilter;
     use tracing_subscriber::layer::SubscriberExt;
@@ -754,6 +754,11 @@ mod tests {
 
     #[test]
     fn runtime_relevant_objects_send() {
+        fn assert_send<T: Send>() {}
+
+        assert_send::<CudaEngine<'_>>();
+        assert_send::<crate::ExecutionContext<'_>>();
+
         let logger = crate::Logger::log_crate().unwrap();
         let mut builder = crate::Builder::new(&logger).unwrap();
         let config = builder.create_config().unwrap();
