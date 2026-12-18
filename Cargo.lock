@@ -99,9 +99,9 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "autocxx"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "db35834f87f9226a9d03c571721c84897fa877d9e07f8f71af0c9634dd062144"
+checksum = "3a939c15e092f06889649946cf69633406120ed05502d7ccc1a72ae838e7be6f"
 dependencies = [
  "autocxx-macro",
  "cxx",
@@ -111,9 +111,9 @@ dependencies = [
 
 [[package]]
 name = "autocxx-build"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "920f9d5c015ca6ae77153c55e7a1c0710e6cbd2bed5e35434b892adf52bf038b"
+checksum = "ea401a0356c8b706224da8dc1b14cd750437ea03ba65541019054949489e0b81"
 dependencies = [
  "autocxx-engine",
  "env_logger",
@@ -123,9 +123,9 @@ dependencies = [
 
 [[package]]
 name = "autocxx-engine"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "855d453d3f2ce91c7f48bfc0eaa3be28e050165b856b8671def1cdcb28da0b8e"
+checksum = "66a748ab0c95985be54ea1fb52851b86e5e5cb5969334ff03a9f020a27464e04"
 dependencies = [
  "autocxx-parser",
  "bitflags",
@@ -157,9 +157,9 @@ dependencies = [
 
 [[package]]
 name = "autocxx-macro"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0960488e27997fbf22b298f621699ae60eeaddd7b78e47ae9b1c2dff614af6ca"
+checksum = "31bd134c48e40b8320713af9c57a9561d2e252d65a0d63133822c2b375707fc2"
 dependencies = [
  "autocxx-parser",
  "proc-macro2",
@@ -169,9 +169,9 @@ dependencies = [
 
 [[package]]
 name = "autocxx-parser"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fccef1913c3239b34351418ed4e1ff0a5df6750d14ccb43dc81e5a2afb6e6655"
+checksum = "56cc14fe5ff0c295964ef4db76ac2ec491d87dbbbcc34931f573c314f750bcfb"
 dependencies = [
  "indexmap 2.15.0",
  "itertools 0.15.0",
@@ -206,7 +206,7 @@ dependencies = [
  "bitflags",
  "cexpr",
  "clang-sys",
- "itertools 0.12.1",
+ "itertools 0.13.0",
  "log",
  "prettyplease 0.2.37",
  "proc-macro2",
@@ -275,9 +275,9 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "cc"
-version = "1.14.0"
+version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e2c83b047f9bcb5587644e37662f4d130495e397921920a78a9f7508bb9f9fc9"
+checksum = "6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915"
 dependencies = [
  "find-msvc-tools",
  "jobserver",
@@ -856,9 +856,9 @@ dependencies = [
 
 [[package]]
 name = "indoc"
-version = "2.0.8"
+version = "2.0.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a37b2691796cffeb8a8cd305ac66e65841559f147f4e63231d0eafa4db5384d1"
+checksum = "76e7217d10630ccd0e2f599fb4093264334839c620648a103ac60b863438b05d"
 dependencies = [
  "rustversion",
 ]
@@ -874,6 +874,15 @@ name = "itertools"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ba291022dbbd398a455acf126c1e341954079855bc60dfdda641363bd6922569"
+dependencies = [
+ "either",
+]
+
+[[package]]
+name = "itertools"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "413ee7dfc52ee1a4949ceeb7dbc8a33f2d6c088194d9f922fb8318faf1f01186"
 dependencies = [
  "either",
 ]
@@ -999,9 +1008,9 @@ dependencies = [
 
 [[package]]
 name = "jobserver"
-version = "0.1.35"
+version = "0.1.36"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3"
+checksum = "a1cd2b3c7d559deea925c21c9ec750b70fccb124d77d9d66bdaad54796a61be2"
 dependencies = [
  "getrandom",
  "libc",
@@ -1594,9 +1603,9 @@ dependencies = [
 
 [[package]]
 name = "rustc-hash"
-version = "2.1.4"
+version = "2.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ca420ddf5554e546a707e0ecb8bd311d505ee00b40982a7064b8bdc48aa59336"
+checksum = "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf"
 
 [[package]]
 name = "rustc-stable-hash"

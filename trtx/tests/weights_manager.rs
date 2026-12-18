@@ -37,7 +37,7 @@ fn stripped_weights_survive_unload_and_restore() -> trtx::Result<()> {
         for name in names {
             let prototype = refitter.weights_prototype(&name);
             assert_eq!(prototype.count, initial.len() as i64);
-            assert_eq!(DataType::from(prototype.type_.clone()), DataType::kFLOAT);
+            assert_eq!(DataType::from(prototype.type_), DataType::kFLOAT);
             unsafe {
                 refitter.set_named_weights_with_location(
                     &name,
