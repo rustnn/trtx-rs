@@ -13,6 +13,13 @@ use crate::interfaces::{
 };
 use crate::RuntimeConfig;
 
+/// SAFETY: It is safe in the C++ API to transfer ownership of IExecutionContext to a different
+/// thread and to destroy IExecutionContext on a different thread.
+///
+/// Methods that could trigger CUDA usage after this object has been dropped are already marked `unsafe`
+/// with the contract to not use this object after destruction.
+unsafe impl Send for ExecutionContext<'_> {}
+
 /// [`trtx_sys::nvinfer1::IExecutionContext`] — C++ [`nvinfer1::IExecutionContext`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1_i_execution_context.html).
 ///
 /// `inner` is declared last so it is dropped first (see [`Drop`]): TensorRT must release
