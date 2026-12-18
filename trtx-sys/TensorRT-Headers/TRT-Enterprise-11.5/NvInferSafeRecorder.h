@@ -99,7 +99,7 @@ public:
     //!        identify messages issued by different recorders in multiple threads.
     //!
     //! \post Object is constructed with the given severity and id; ready to receive messages.
-    //!
+    // coverity[misra_cpp_2023_rule_15_1_3_violation] TID-5126 allowed for ISafeRecorder {$nv-internal-release}
     ISafeRecorder(Severity severity_ = Severity::kERROR, int32_t id_ = -1)
         : IErrorRecorder()
         , mSeverity(severity_)

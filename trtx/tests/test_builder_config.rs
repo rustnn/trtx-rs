@@ -108,9 +108,9 @@ mod tests {
         );
 
         // Test L2 limit for tiling, this may fail on RTX
-        let result = config.set_l2_limit_for_tiling(1024);
+        let _result = config.set_l2_limit_for_tiling(1024);
         #[cfg(not(feature = "mock"))]
-        if result.is_ok() {
+        if _result.is_ok() {
             assert_eq!(config.l2_limit_for_tiling(), 1024);
         }
 

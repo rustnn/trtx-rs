@@ -300,41 +300,14 @@ public:
     //!
     virtual ErrorCode deregisterCreator(IPluginCreatorInterface const& creator) noexcept = 0;
 
-    //!
-    //! \brief Default constructor for ISafePluginRegistry.
-    //! \details Constructs an object in a default state. Only factory or derived types create instances.
-    //! \pre none
-    //! \post Object is in default-constructed state.
-    //!
     ISafePluginRegistry() = default;
-    //!
-    //! \brief Deleted copy constructor to maintain non-copyability.
-    //! \pre none
-    //! \post none
-    //!
-    ISafePluginRegistry(ISafePluginRegistry const&) = delete;
-    //!
-    //! \brief Deleted move constructor to maintain non-movability.
-    //! \pre none
-    //! \post none
-    //!
-    ISafePluginRegistry(ISafePluginRegistry&&) = delete;
-    //!
-    //! \brief Deleted copy assignment operator (lvalue) to maintain non-copyability.
-    //! \pre none
-    //! \post none
-    //!
-    ISafePluginRegistry& operator=(ISafePluginRegistry const&) & = delete;
-    //!
-    //! \brief Deleted move assignment operator (lvalue) to maintain non-movability.
-    //! \pre none
-    //! \post none
-    //!
-    ISafePluginRegistry& operator=(ISafePluginRegistry&&) & = delete;
-
-protected:
-    //! \brief Destructor for ISafePluginRegistry.
     virtual ~ISafePluginRegistry() noexcept = default;
+
+    // Polymorphic base classes should not support value semantics.
+    ISafePluginRegistry(ISafePluginRegistry const&) = delete;
+    ISafePluginRegistry(ISafePluginRegistry&&) = delete;
+    ISafePluginRegistry& operator=(ISafePluginRegistry const&) & = delete;
+    ISafePluginRegistry& operator=(ISafePluginRegistry&&) & = delete;
 };
 
 //!
@@ -536,8 +509,8 @@ public:
     //! TensorRT invokes this method to ask if the input/output indexed by pos supports the format/datatype specified
     //! by inOut[pos].format and inOut[pos].type.  The override should return true if that format/datatype at inOut[pos]
     //! are supported by the plugin.  If support is conditional on other input/output formats/datatypes, the plugin can
-    //! make its result conditional on the formats/datatypes in inOut[0.. pos - 1], which will be set to values
-    //! that the plugin supports.  The override should not inspect inOut[pos1.. nbInputs + nbOutputs - 1],
+    //! make its result conditional on the formats/datatypes in inOut[0..pos - 1], which will be set to values
+    //! that the plugin supports.  The override should not inspect inOut[pos + 1..nbInputs + nbOutputs - 1],
     //! which will have invalid values.  In other words, the decision for pos must be based on inOut[0..pos] only.
     //!
     //! Some examples:
@@ -595,8 +568,9 @@ public:
     //! For each format combination provided through configurePlugin(), up to a maximum of getFormatCombinationLimit(),
     //! the plugin will be timed for each tactic advertised through this method for that format combination. i.e. The
     //! plugin will be timed \f$N = sum_{i=0}^{i<getFormatCombinationLimit()} (T(f[i]))\f$ times. If \f$N = 1\f$, the
-    //! plugin may not be timed. In peudocode, the timing protocol appears as the following:
+    //! plugin may not be timed. In pseudocode, the timing protocol appears as the following:
     //!
+    //! <pre>
     //! counter = 0
     //! for each supported format combination
     //!     ++counter
@@ -606,7 +580,7 @@ public:
     //!     for each tactic in getValidTactics(...)
     //!         time tactic
     //! done:
-    //!
+    //! </pre>
     //!
     //! \param tactics Pre-allocated buffer to which the tactic values should be written
     //! \param nbTactics The number of tactics advertised through getNbTactics()

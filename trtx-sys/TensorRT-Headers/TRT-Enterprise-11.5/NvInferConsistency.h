@@ -17,10 +17,11 @@
 
 #ifndef NV_INFER_CONSISTENCY_CHECKER_H
 #define NV_INFER_CONSISTENCY_CHECKER_H
+
 #include "NvInferForwardDecl.h"
 #include "NvInferPluginBase.h"
 #include "NvInferSafeRuntime.h"
-#include <vector>
+#include <cstdint>
 
 //!
 //! \file NvInferConsistency.h
@@ -107,12 +108,15 @@ public:
     //!
     //! \brief Validate a plugin.
     //!
-    //! \param Inputs The input tensors of the plugin.
-    //! \param Outputs The output tensors of the plugin.
+    //! \param inputs The input tensors of the plugin.
+    //! \param nbInputs The number of input tensors.
+    //! \param outputs The output tensors of the plugin.
+    //! \param nbOutputs The number of output tensors.
     //! \param fc The plugin field collection.
     //!
-    virtual bool validate(std::vector<TensorDescriptor> const& Inputs, std::vector<TensorDescriptor> const& Outputs,
-        PluginFieldCollection* fc) noexcept = 0;
+    virtual bool validate(TensorDescriptor const* inputs, int32_t nbInputs, TensorDescriptor const* outputs,
+        int32_t nbOutputs, PluginFieldCollection* fc) noexcept
+        = 0;
 
     //!
     //! \brief De-allocates any internally allocated memory.
@@ -160,9 +164,16 @@ protected:
 //!
 //! ISafeRecorder is the error recorder class for the consistency checker.
 //!
+//! \param icc The created consistency checker.
+//! \param recorder The error recorder for the consistency checker.
+//! \param blob The serialized engine blob.
+//! \param size The size of the serialized engine blob.
+//! \param pluginBuildLibs An array of plugin build library paths. May be nullptr when nbPluginBuildLibs is zero.
+//! \param nbPluginBuildLibs The number of entries in pluginBuildLibs.
+//!
 extern "C" nvinfer2::safe::ErrorCode createConsistencyChecker(IConsistencyChecker*& icc,
-    nvinfer2::safe::ISafeRecorder& recorder, void const* blob, size_t size,
-    std::vector<std::string> const& pluginBuildLibs = {}) noexcept;
+    nvinfer2::safe::ISafeRecorder& recorder, void const* blob, int64_t size,
+    char const* const* pluginBuildLibs = nullptr, int64_t nbPluginBuildLibs = 0) noexcept;
 
 } // namespace consistency
 
