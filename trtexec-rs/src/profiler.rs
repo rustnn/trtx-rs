@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use anyhow::{Context, Result};
 use log::info;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use trtx::interfaces::ReportLayerTime;
 
 /// Forwards TensorRT per-layer timings to the application log (see `IExecutionContext::setProfiler`).

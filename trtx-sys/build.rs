@@ -326,7 +326,9 @@ fn main() {
     } else if cfg!(feature = "v_1_3") {
         "1.3"
     } else {
-        panic!("No version feature enabled! Need to at least enable v_1_3, v_1_4, v_1_5, v_1_6, v_1_7, or v_1_8");
+        panic!(
+            "No version feature enabled! Need to at least enable v_1_3, v_1_4, v_1_5, v_1_6, v_1_7, or v_1_8"
+        );
     };
 
     let header_overwrite = env::var("TENSORRT_INCLUDE_DIR").ok();

@@ -6,15 +6,15 @@ use std::marker::PhantomData;
 #[cfg(not(feature = "enterprise"))]
 use std::sync::Arc;
 
+use crate::Error;
 #[cfg(not(feature = "enterprise"))]
 use crate::error::PropertySetAttempt;
 use crate::error::Result;
 #[cfg(not(feature = "enterprise"))]
 use crate::runtime_cache::RuntimeCache;
-use crate::Error;
 use cxx::UniquePtr;
-use trtx_sys::nvinfer1::{self, IRuntimeConfig};
 use trtx_sys::ExecutionContextAllocationStrategy;
+use trtx_sys::nvinfer1::{self, IRuntimeConfig};
 
 #[cfg(not(feature = "enterprise"))]
 use trtx_sys::{CudaGraphStrategy, DynamicShapesKernelSpecializationStrategy};
@@ -119,11 +119,7 @@ impl<'engine> RuntimeConfig<'engine> {
     pub fn runtime_cache(&self) -> Option<*mut nvinfer1::IRuntimeCache> {
         if cfg!(not(feature = "mock")) {
             let ptr = self.inner.getRuntimeCache();
-            if ptr.is_null() {
-                None
-            } else {
-                Some(ptr)
-            }
+            if ptr.is_null() { None } else { Some(ptr) }
         } else {
             None
         }

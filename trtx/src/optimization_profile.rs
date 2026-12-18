@@ -4,8 +4,8 @@
 
 use std::{ffi::CString, marker::PhantomData, pin::Pin};
 
-use crate::{error::PropertySetAttempt, Error, Result};
-use trtx_sys::{nvinfer1, Dims64, OptProfileSelector};
+use crate::{Error, Result, error::PropertySetAttempt};
+use trtx_sys::{Dims64, OptProfileSelector, nvinfer1};
 
 /// [nvinfer1::IOptimizationProfile] — C++ [`nvinfer1::IOptimizationProfile`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1_i_optimization_profile.html).
 pub struct OptimizationProfile<'builder> {

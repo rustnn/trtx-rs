@@ -6,7 +6,7 @@ use crate::{Error, Result};
 use std::{ffi::CStr, marker::PhantomData};
 
 use autocxx::cxx::UniquePtr;
-use trtx_sys::{nvinfer1, LayerInformationFormat};
+use trtx_sys::{LayerInformationFormat, nvinfer1};
 
 /// [`trtx_sys::nvinfer1::IEngineInspector`] — C++ [`nvinfer1::IEngineInspector`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1_i_engine_inspector.html).
 pub struct EngineInspector<'engine> {

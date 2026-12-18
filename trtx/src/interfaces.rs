@@ -7,12 +7,12 @@ use crate::{Error, Result};
 use cxx::UniquePtr;
 use std::ptr::null_mut;
 use std::{ffi::CStr, marker::PhantomPinned, pin::Pin};
+use trtx_sys::{DataType, Dims64, ErrorCode, SeekPosition, TensorLocation};
 use trtx_sys::{
     nvinfer1, trtx_create_debug_listener, trtx_create_error_recorder, trtx_create_gpu_allocator,
     trtx_create_profiler, trtx_create_progress_monitor, trtx_create_stream_reader_v2,
     trtx_destroy_profiler, trtx_destroy_stream_reader_v2,
 };
-use trtx_sys::{DataType, Dims64, ErrorCode, SeekPosition, TensorLocation};
 
 /// Rust trait to implement [`trtx_sys::nvinfer1::IProgressMonitor`]; C++ [`nvinfer1::v_1_0::IProgressMonitor`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1v__1__0_1_1_i_progress_monitor.html).
 ///

@@ -2,9 +2,9 @@
 //!
 //! [`RuntimeCache`] wraps [`trtx_sys::nvinfer1::IRuntimeCache`] (C++ [`nvinfer1::IRuntimeCache`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1_i_runtime_cache.html).
 
+use crate::Error;
 use crate::error::{PropertySetAttempt, Result};
 use crate::host_memory::HostMemory;
-use crate::Error;
 use cxx::UniquePtr;
 use trtx_sys::nvinfer1::{self, IRuntimeCache};
 

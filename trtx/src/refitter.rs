@@ -9,11 +9,11 @@ use std::pin::Pin;
 
 use crate::interfaces::{ErrorRecorder, RecordError};
 use crate::{
-    error::{Error, Result},
     CudaEngine, Logger,
+    error::{Error, Result},
 };
 use autocxx::cxx::UniquePtr;
-use trtx_sys::{nvinfer1, DataType};
+use trtx_sys::{DataType, nvinfer1};
 
 /// View compatible with [`trtx_sys::nvinfer1::Weights`]; C++ [`nvinfer1::Weights`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1_weights.html).
 #[derive(Debug)]

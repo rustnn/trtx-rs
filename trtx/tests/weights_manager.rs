@@ -64,25 +64,31 @@ fn stripped_weights_survive_unload_and_restore() -> trtx::Result<()> {
 
     // Reject invalid lengths and overflowing ranges before touching pointers or handles.
     unsafe {
-        assert!(manager
-            .save_to_buffer(
-                std::ptr::null_mut(),
-                size - 1,
-                TensorLocation::kHOST,
-                raw_stream
-            )
-            .is_err());
-        assert!(manager
-            .restore_from_buffer(
-                std::ptr::null(),
-                size - 1,
-                TensorLocation::kHOST,
-                raw_stream
-            )
-            .is_err());
-        assert!(manager
-            .restore_from_vmm_allocation(0, i64::MAX, 1, raw_stream)
-            .is_err());
+        assert!(
+            manager
+                .save_to_buffer(
+                    std::ptr::null_mut(),
+                    size - 1,
+                    TensorLocation::kHOST,
+                    raw_stream
+                )
+                .is_err()
+        );
+        assert!(
+            manager
+                .restore_from_buffer(
+                    std::ptr::null(),
+                    size - 1,
+                    TensorLocation::kHOST,
+                    raw_stream
+                )
+                .is_err()
+        );
+        assert!(
+            manager
+                .restore_from_vmm_allocation(0, i64::MAX, 1, raw_stream)
+                .is_err()
+        );
         manager.save_to_buffer(
             backup.as_mut_ptr().cast(),
             size,

@@ -5,13 +5,13 @@ use std::sync::Arc;
 use cxx::UniquePtr;
 use trtx_sys::nvinfer1;
 
+use crate::RuntimeConfig;
 pub use crate::cuda_engine::CudaEngine;
 pub use crate::engine_inspector::EngineInspector;
 use crate::error::{Error, PropertySetAttempt, Result};
 use crate::interfaces::{
     DebugListener, ErrorRecorder, ProcessDebugTensor, Profiler, RecordError, ReportLayerTime,
 };
-use crate::RuntimeConfig;
 
 /// SAFETY: It is safe in the C++ API to transfer ownership of IExecutionContext to a different
 /// thread and to destroy IExecutionContext on a different thread.

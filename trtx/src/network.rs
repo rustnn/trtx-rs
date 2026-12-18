@@ -12,7 +12,6 @@ use std::marker::PhantomData;
 use std::pin::Pin;
 use std::ptr::null;
 use trtx_sys::nvinfer1::{IConcatenationLayer, IEinsumLayer, INetworkDefinition, ITensor};
-use trtx_sys::{nvinfer1, LayerType, SampleMode, Weights};
 use trtx_sys::{AsLayer, AsLayerTyped};
 #[cfg(feature = "v_1_5")]
 use trtx_sys::{AttentionIOForm, CausalMaskKind};
@@ -22,6 +21,7 @@ use trtx_sys::{
     DataType, Dims64, FillOperation, GatherMode, MatrixOperation, ScaleMode, TopKOperation,
 };
 use trtx_sys::{InterpolationMode, KVCacheMode};
+use trtx_sys::{LayerType, SampleMode, Weights, nvinfer1};
 
 /// Panics if the layer or tensor was created from a different network.
 macro_rules! check_network {

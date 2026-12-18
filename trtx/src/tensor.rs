@@ -1,7 +1,7 @@
 use std::pin::Pin;
 
-use crate::{network::check_network, Error, NetworkDefinition, Result};
-use trtx_sys::{nvinfer1, DataType, Dims64};
+use crate::{Error, NetworkDefinition, Result, network::check_network};
+use trtx_sys::{DataType, Dims64, nvinfer1};
 
 /// [`trtx_sys::nvinfer1::ITensor`] — C++ [`nvinfer1::ITensor`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1_i_tensor.html).
 #[derive(Clone, Copy)]

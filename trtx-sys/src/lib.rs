@@ -596,7 +596,7 @@ unsafe extern "C" {
     pub unsafe fn destroy_rust_logger_bridge(logger: *mut RustLoggerBridge);
 
     pub unsafe fn get_logger_interface(logger: *mut RustLoggerBridge) -> *mut std::ffi::c_void; // Returns ILogger*
-                                                                                                //
+
     pub unsafe fn trtx_create_progress_monitor(
         user_data: *mut std::ffi::c_void,
         phaseStart: unsafe extern "system" fn(

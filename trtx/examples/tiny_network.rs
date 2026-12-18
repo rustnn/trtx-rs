@@ -10,9 +10,9 @@
 //! Input [1, 3, 4, 4] -> ReLU -> Output [1, 3, 4, 4]
 
 use cudarc::driver::{CudaContext, CudaSlice, DevicePtr, DevicePtrMut};
+use tracing_subscriber::Layer;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
-use tracing_subscriber::Layer;
 use trtx::builder::MemoryPoolType;
 use trtx::error::Result;
 use trtx::{ActivationType, Builder, DataType, Logger, Runtime};

@@ -8,9 +8,9 @@ use std::pin::Pin;
 
 use cxx::UniquePtr;
 use log::trace;
-use trtx_sys::nvinfer1;
 #[cfg(not(feature = "enterprise"))]
 use trtx_sys::EngineInvalidityDiagnostics;
+use trtx_sys::nvinfer1;
 
 pub use crate::cuda_engine::CudaEngine;
 pub use crate::engine_inspector::EngineInspector;
@@ -284,19 +284,20 @@ mod tests {
     use std::ffi::c_void;
     use std::sync::{Arc, Mutex};
 
+    use crate::CudaEngine;
+    #[cfg(all(feature = "v_1_6", not(feature = "enterprise")))]
+    use crate::SeekPosition;
     use crate::builder::{Builder, MemoryPoolType};
     use crate::interfaces::{ProcessDebugTensor, ProcessDebugTensorResult};
     #[cfg(all(feature = "v_1_6", not(feature = "enterprise")))]
     use crate::interfaces::{ReadStreamV2, StreamReaderV2};
     use crate::logger::Logger;
-    #[cfg(all(feature = "v_1_6", not(feature = "enterprise")))]
-    use crate::SeekPosition;
-    use crate::{CudaEngine, DataType, ElementWiseOperation, Runtime};
+    use crate::{DataType, ElementWiseOperation, Runtime};
     use cudarc::driver::{CudaContext, CudaSlice, DevicePtrMut};
     use tracing::level_filters::LevelFilter;
+    use tracing_subscriber::Layer;
     use tracing_subscriber::layer::SubscriberExt;
     use tracing_subscriber::util::SubscriberInitExt;
-    use tracing_subscriber::Layer;
     use trtx_sys::{Dims64, TensorLocation};
 
     #[cfg(all(feature = "v_1_6", not(feature = "enterprise")))]
