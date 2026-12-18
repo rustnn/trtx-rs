@@ -107,10 +107,11 @@ mod tests {
             TilingOptimizationLevel::kFAST
         );
 
-        // Test L2 limit for tiling, this may fail on RTX
-        let _result = config.set_l2_limit_for_tiling(1024);
-        #[cfg(not(feature = "mock"))]
-        if _result.is_ok() {
+        #[cfg(feature = "enterprise")]
+        {
+            // Test L2 limit for tiling, this may fail on RTX
+            config.set_l2_limit_for_tiling(1024).unwrap();
+            #[cfg(not(feature = "mock"))]
             assert_eq!(config.l2_limit_for_tiling(), 1024);
         }
 
