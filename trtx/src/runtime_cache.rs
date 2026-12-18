@@ -51,6 +51,17 @@ impl RuntimeCache {
         Ok(unsafe { HostMemory::from_raw(std::ptr::null_mut()) })
     }
 
+    #[cfg(feature = "v_1_8")]
+    /// See [IRuntimeCache::hasUnserializedChanges].
+    pub fn has_unserialized_changes(&self) -> bool {
+        #[cfg(not(feature = "mock"))]
+        {
+            self.inner.hasUnserializedChanges()
+        }
+        #[cfg(feature = "mock")]
+        false
+    }
+
     /// See [IRuntimeCache::deserialize].
     pub fn deserialize(&self, blob: &[u8]) -> Result<()> {
         if cfg!(not(feature = "mock")) {
