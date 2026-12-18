@@ -5,7 +5,7 @@
 use std::path::PathBuf;
 
 use cxx::UniquePtr;
-use std::ffi::{c_void, CString};
+use std::ffi::{CString, c_void};
 use trtx_sys::nvonnxparser;
 
 use crate::error::{Error, Result};

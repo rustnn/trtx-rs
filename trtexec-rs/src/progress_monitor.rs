@@ -1,8 +1,8 @@
 use std::{
     ops::ControlFlow,
     sync::{
-        atomic::{AtomicU32, AtomicU64, Ordering},
         Arc, Mutex,
+        atomic::{AtomicU32, AtomicU64, Ordering},
     },
 };
 

@@ -5,13 +5,13 @@
 use std::marker::PhantomData;
 use std::pin::Pin;
 
+use crate::Builder;
+use crate::Error;
+use crate::Result;
 use crate::error::PropertySetAttempt;
 use crate::interfaces::MonitorProgress;
 use crate::interfaces::ProgressMonitor;
 use crate::optimization_profile::OptimizationProfile;
-use crate::Builder;
-use crate::Error;
-use crate::Result;
 use cxx::UniquePtr;
 use trtx_sys::nvinfer1::{self, IBuilderConfig};
 use trtx_sys::{

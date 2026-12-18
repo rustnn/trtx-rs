@@ -4,9 +4,9 @@
 //! [`SerializationConfig`] wraps [`nvinfer1::ISerializationConfig`] (C++ [`nvinfer1::ISerializationConfig`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1_i_serialization_config.html)).
 
 use std::sync::Arc;
+use std::{ffi::CStr, marker::PhantomData};
 #[cfg(all(feature = "v_1_6", not(feature = "enterprise")))]
 use std::{ffi::c_void, pin::Pin};
-use std::{ffi::CStr, marker::PhantomData};
 
 use crate::engine_inspector::EngineInspector;
 use crate::error::PropertySetAttempt;
@@ -17,8 +17,8 @@ use crate::runtime_config::RuntimeConfig;
 use crate::{DataType, Error, ExecutionContext, Result};
 use autocxx::cxx::UniquePtr;
 use trtx_sys::{
-    nvinfer1::{self, ICudaEngine},
     SerializationFlag, TensorIOMode,
+    nvinfer1::{self, ICudaEngine},
 };
 use trtx_sys::{TensorFormat, TensorLocation};
 
@@ -511,19 +511,21 @@ impl<'engine> CudaEngine<'engine> {
         stream_reader: Pin<&mut StreamReaderV2>,
         stream: *mut c_void,
     ) -> Result<()> {
-        if cfg!(feature = "mock_runtime") {
-            return Ok(());
-        }
-        let loaded = self
-            .inner
-            .pin_mut()
-            .loadWeightsAsync(stream_reader.as_trt_stream_reader(), stream.cast());
-        if loaded {
-            Ok(())
-        } else {
-            Err(Error::Runtime(
-                "Failed to enqueue deferred engine weight loading".to_string(),
-            ))
+        unsafe {
+            if cfg!(feature = "mock_runtime") {
+                return Ok(());
+            }
+            let loaded = self
+                .inner
+                .pin_mut()
+                .loadWeightsAsync(stream_reader.as_trt_stream_reader(), stream.cast());
+            if loaded {
+                Ok(())
+            } else {
+                Err(Error::Runtime(
+                    "Failed to enqueue deferred engine weight loading".to_string(),
+                ))
+            }
         }
     }
 

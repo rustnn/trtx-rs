@@ -12,7 +12,6 @@ use std::marker::PhantomData;
 use std::pin::Pin;
 use std::ptr::null;
 use trtx_sys::nvinfer1::{IConcatenationLayer, IEinsumLayer, INetworkDefinition, ITensor};
-use trtx_sys::{nvinfer1, LayerType, SampleMode, Weights};
 use trtx_sys::{AsLayer, AsLayerTyped};
 #[cfg(feature = "v_1_5")]
 use trtx_sys::{AttentionIOForm, CausalMaskKind};
@@ -22,6 +21,7 @@ use trtx_sys::{
     DataType, Dims64, FillOperation, GatherMode, MatrixOperation, ScaleMode, TopKOperation,
 };
 use trtx_sys::{InterpolationMode, KVCacheMode};
+use trtx_sys::{LayerType, SampleMode, Weights, nvinfer1};
 
 /// Panics if the layer or tensor was created from a different network.
 macro_rules! check_network {
@@ -30,7 +30,7 @@ macro_rules! check_network {
             panic!("Layer or tensor was created from different network")
         }
     };
-    ($network:ident, $tensor:expr) => {
+    ($network:ident, $tensor:expr_2021) => {
         if $network.inner.as_ptr() != $tensor.network {
             panic!("Layer or tensor was created from different network")
         }
@@ -1408,13 +1408,15 @@ impl<'network> NetworkDefinition<'network> {
     ///
     /// Weights needs to be in a valid state, and Weights must be valid until the engine build is finished
     unsafe fn set_weights_name(&mut self, weights: nvinfer1::Weights, name: &str) -> Result<()> {
-        let cname = CString::new(name)?;
-        self.inner
-            .pin_mut()
-            .setWeightsName(weights, cname.as_ptr())
-            .ok_or_else_err(|| Error::FailedToSetWeightsName {
-                weight_name: name.to_string(),
-            })
+        unsafe {
+            let cname = CString::new(name)?;
+            self.inner
+                .pin_mut()
+                .setWeightsName(weights, cname.as_ptr())
+                .ok_or_else_err(|| Error::FailedToSetWeightsName {
+                    weight_name: name.to_string(),
+                })
+        }
     }
 
     /// See [`trtx_sys::nvinfer1::INetworkDefinition::isDebugTensor`].
@@ -2076,56 +2078,58 @@ impl<'network> NetworkDefinition<'network> {
         copy: bool,
         name: Option<&str>,
     ) -> Result<ConstantLayer<'network>> {
-        let element_count: i64 = dims.iter().product();
-        let expected_bytes = element_count * data_type.size_bits() as i64 / 8;
-        let dims_struct = trtx_sys::Dims::from_slice(dims);
-        if let Some(weights) = weights {
-            if weights.len() as i64 != expected_bytes {
+        unsafe {
+            let element_count: i64 = dims.iter().product();
+            let expected_bytes = element_count * data_type.size_bits() as i64 / 8;
+            let dims_struct = trtx_sys::Dims::from_slice(dims);
+            if let Some(weights) = weights
+                && weights.len() as i64 != expected_bytes
+            {
                 panic!(
                     "Weight size mismatch: expected {expected_bytes} bytes, got {} bytes",
                     weights.len()
                 );
             }
-        }
-        let weights_struct = trtx_sys::nvinfer1::Weights::new_with_type(
-            data_type.into(),
-            if let Some(weights) = weights {
-                if copy {
-                    self.small_copied_weights.push(weights.to_vec());
-                    self.small_copied_weights
-                        .last()
-                        .expect("can't be empty. we just pushed")
-                        .as_ptr()
+            let weights_struct = trtx_sys::nvinfer1::Weights::new_with_type(
+                data_type.into(),
+                if let Some(weights) = weights {
+                    if copy {
+                        self.small_copied_weights.push(weights.to_vec());
+                        self.small_copied_weights
+                            .last()
+                            .expect("can't be empty. we just pushed")
+                            .as_ptr()
+                    } else {
+                        weights.as_ptr()
+                    }
                 } else {
-                    weights.as_ptr()
-                }
-            } else {
-                null()
-            } as *const std::ffi::c_void,
-            element_count,
-        );
-        let layer_ptr = self
-            .inner
-            .pin_mut()
-            .addConstant(&dims_struct, weights_struct);
-        let layer = ConstantLayer::new(self.inner.as_ptr(), layer_ptr)?;
+                    null()
+                } as *const std::ffi::c_void,
+                element_count,
+            );
+            let layer_ptr = self
+                .inner
+                .pin_mut()
+                .addConstant(&dims_struct, weights_struct);
+            let layer = ConstantLayer::new(self.inner.as_ptr(), layer_ptr)?;
 
-        // requesting the weights struct from the layer is necessary to fill out a potential nullptr
-        // if we didn't provide the weight data
-        let weights_struct = layer.weights(self);
-        let ptr = weights_struct.values;
-        if let Some(name) = name {
-            self.set_weights_name(
-                Weights {
-                    type_: data_type.into(),
-                    values: ptr,
-                    count: element_count,
-                },
-                name,
-            )?;
+            // requesting the weights struct from the layer is necessary to fill out a potential nullptr
+            // if we didn't provide the weight data
+            let weights_struct = layer.weights(self);
+            let ptr = weights_struct.values;
+            if let Some(name) = name {
+                self.set_weights_name(
+                    Weights {
+                        type_: data_type.into(),
+                        values: ptr,
+                        count: element_count,
+                    },
+                    name,
+                )?;
+            }
+
+            Ok(layer)
         }
-
-        Ok(layer)
     }
 
     /// See [`trtx_sys::nvinfer1::INetworkDefinition::addConstant`].

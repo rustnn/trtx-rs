@@ -7,9 +7,9 @@ mod tests {
         TilingOptimizationLevel,
     };
 
-    use trtx::logger::Logger;
     #[cfg(not(feature = "enterprise"))]
     use trtx::ComputeCapability;
+    use trtx::logger::Logger;
 
     #[test]
     fn test_builder_config_methods() {

@@ -6,8 +6,8 @@ use core::slice;
 use cxx::UniquePtr;
 use std::marker::PhantomData;
 use std::ops::Deref;
-use trtx_sys::nvinfer1::{self};
 use trtx_sys::DataType;
+use trtx_sys::nvinfer1::{self};
 
 /// [`trtx_sys::nvinfer1::IHostMemory`] — C++ [`nvinfer1::IHostMemory`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1_i_host_memory.html).
 pub struct HostMemory<'builder> {

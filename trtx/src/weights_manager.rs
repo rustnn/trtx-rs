@@ -3,7 +3,7 @@
 use std::{ffi::c_void, marker::PhantomData, pin::Pin};
 
 use cxx::UniquePtr;
-use trtx_sys::{nvinfer1, TensorLocation};
+use trtx_sys::{TensorLocation, nvinfer1};
 
 use crate::{Error, Result};
 

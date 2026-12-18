@@ -12,10 +12,10 @@
 //! - Copying data to/from GPU
 
 use std::error::Error;
+use tracing_subscriber::Layer;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
-use tracing_subscriber::Layer;
-use trtx::builder::{network_flags, MemoryPoolType};
+use trtx::builder::{MemoryPoolType, network_flags};
 use trtx::{Builder, Logger, Runtime};
 
 fn main() -> Result<(), Box<dyn Error>> {

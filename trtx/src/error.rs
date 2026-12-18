@@ -63,11 +63,7 @@ pub(crate) trait OkOrFailedSettingProperty: Into<bool> {
 // can be replaced once https://github.com/rust-lang/rust/issues/142748 becomes stable
 pub(crate) trait OkOrElseError: Into<bool> {
     fn ok_or_else_err(self, e: impl Fn() -> Error) -> Result<()> {
-        if self.into() {
-            Ok(())
-        } else {
-            Err(e())
-        }
+        if self.into() { Ok(()) } else { Err(e()) }
     }
 }
 
@@ -109,10 +105,14 @@ pub enum Error {
     #[error("IO error: {0}")]
     Io(#[from] std::io::Error),
 
-    #[error("TensorRT library not loaded. A successful call to trtx::dynamically_load_tensorrt is required to load the TensorRT library")]
+    #[error(
+        "TensorRT library not loaded. A successful call to trtx::dynamically_load_tensorrt is required to load the TensorRT library"
+    )]
     TrtRtxLibraryNotLoaded,
 
-    #[error("TensorRT onnxparser library not loaded. A successful call to trtx::dynamically_load_tensorrt_onnxparser is required to load the TensorRT ONNX parser library")]
+    #[error(
+        "TensorRT onnxparser library not loaded. A successful call to trtx::dynamically_load_tensorrt_onnxparser is required to load the TensorRT ONNX parser library"
+    )]
     TrtOnnxParserLibraryNotLoaded,
 
     #[cfg(any(
@@ -126,7 +126,9 @@ pub enum Error {
         feature = "dlopen_tensorrt_rtx",
         feature = "dlopen_tensorrt_onnxparser"
     ))]
-    #[error("Failed to load a default library for TensorRT: {error}. The library name attempted to load was {libname:?}")]
+    #[error(
+        "Failed to load a default library for TensorRT: {error}. The library name attempted to load was {libname:?}"
+    )]
     FailedToLoadDefaultLib {
         #[source]
         error: Box<Error>,

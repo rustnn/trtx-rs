@@ -57,8 +57,8 @@ fn squeeze_profile_stream_and_deferred_unload() -> trtx::Result<()> {
 #[cfg(feature = "dlopen_tensorrt_onnxparser")]
 fn parser_observer_records_outlive_parser() -> trtx::Result<()> {
     use std::{cell::RefCell, rc::Rc};
-    use trtx::onnx_parser::RefitTransformKind;
     use trtx::OnnxParser;
+    use trtx::onnx_parser::RefitTransformKind;
 
     trtx::dynamically_load_tensorrt(None::<String>)?;
     trtx::dynamically_load_tensorrt_onnxparser(None::<String>)?;
@@ -74,11 +74,15 @@ fn parser_observer_records_outlive_parser() -> trtx::Result<()> {
     drop(parser);
     let records = records.borrow();
     assert!(!records.is_empty());
-    assert!(records
-        .iter()
-        .all(|r| !r.trt_name.is_empty() && r.count > 0));
-    assert!(records
-        .iter()
-        .any(|r| r.kind == RefitTransformKind::Identity && !r.source_onnx_names.is_empty()));
+    assert!(
+        records
+            .iter()
+            .all(|r| !r.trt_name.is_empty() && r.count > 0)
+    );
+    assert!(
+        records
+            .iter()
+            .any(|r| r.kind == RefitTransformKind::Identity && !r.source_onnx_names.is_empty())
+    );
     Ok(())
 }
