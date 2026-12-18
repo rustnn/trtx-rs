@@ -2082,13 +2082,13 @@ impl<'network> NetworkDefinition<'network> {
             let element_count: i64 = dims.iter().product();
             let expected_bytes = element_count * data_type.size_bits() as i64 / 8;
             let dims_struct = trtx_sys::Dims::from_slice(dims);
-            if let Some(weights) = weights {
-                if weights.len() as i64 != expected_bytes {
-                    panic!(
-                        "Weight size mismatch: expected {expected_bytes} bytes, got {} bytes",
-                        weights.len()
-                    );
-                }
+            if let Some(weights) = weights
+                && weights.len() as i64 != expected_bytes
+            {
+                panic!(
+                    "Weight size mismatch: expected {expected_bytes} bytes, got {} bytes",
+                    weights.len()
+                );
             }
             let weights_struct = trtx_sys::nvinfer1::Weights::new_with_type(
                 data_type.into(),
