@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0+rtx1.8] - 2026-12-18
+
+See what's new in TensorRT RTX 1.8 https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/index.html#what-s-new-in-nvidia-tensorrt-rtx-1-8
+
+### 🚀 Features
+
+- Make `CudaEngine`,`ExecutionContext` implement `Send` (#171)
+
+### 📚 Documentation
+
+- Update CHANGELOG for v0.11.0+rtx1.8
+
+### ⚙️ Miscellaneous Tasks
+
+- Avoid external workflow for Windows LLVM installation (#168)
+- Automated update to Rust edition 2024 (#175)
+
+### 💼 Other
+
+- Update autocxx (#167)
+- Switch RustNN back to main (#169)
+- Cargo update (#172)
+- Update to TensorRT 1.8 (#173)
+- Update autocxx to version v0.32.0 (#176)
+
 ## [0.10.0+rtx1.7] - 2026-11-24
 
 ### 📚 Documentation
