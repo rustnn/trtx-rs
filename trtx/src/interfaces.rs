@@ -33,15 +33,17 @@ unsafe extern "system" fn ProgressMonitor_phaseStart(
     parentPhase: *const ::std::os::raw::c_char,
     nbSteps: i32,
 ) {
-    let this = this as *mut ProgressMonitor;
-    let phase_name = CStr::from_ptr(phaseName);
-    let parent_phase =
-        (!parentPhase.is_null()).then(|| CStr::from_ptr(phaseName).to_string_lossy());
-    this.as_mut().unwrap().rust_impl.phase_start(
-        &phase_name.to_string_lossy(),
-        parent_phase.as_deref(),
-        nbSteps,
-    );
+    unsafe {
+        let this = this as *mut ProgressMonitor;
+        let phase_name = CStr::from_ptr(phaseName);
+        let parent_phase =
+            (!parentPhase.is_null()).then(|| CStr::from_ptr(phaseName).to_string_lossy());
+        this.as_mut().unwrap().rust_impl.phase_start(
+            &phase_name.to_string_lossy(),
+            parent_phase.as_deref(),
+            nbSteps,
+        );
+    }
 }
 #[allow(non_snake_case)]
 unsafe extern "system" fn ProgressMonitor_stepComplete(
@@ -49,25 +51,29 @@ unsafe extern "system" fn ProgressMonitor_stepComplete(
     phaseName: *const ::std::os::raw::c_char,
     step: i32,
 ) -> bool {
-    let this = this as *mut ProgressMonitor;
-    let phase_name = CStr::from_ptr(phaseName);
-    this.as_mut()
-        .unwrap()
-        .rust_impl
-        .step_complete(&phase_name.to_string_lossy(), step)
-        .is_continue()
+    unsafe {
+        let this = this as *mut ProgressMonitor;
+        let phase_name = CStr::from_ptr(phaseName);
+        this.as_mut()
+            .unwrap()
+            .rust_impl
+            .step_complete(&phase_name.to_string_lossy(), step)
+            .is_continue()
+    }
 }
 #[allow(non_snake_case)]
 unsafe extern "system" fn ProgressMonitor_phaseFinish(
     this: *mut std::ffi::c_void,
     phaseName: *const ::std::os::raw::c_char,
 ) {
-    let this = this as *mut ProgressMonitor;
-    let phase_name = CStr::from_ptr(phaseName);
-    this.as_mut()
-        .unwrap()
-        .rust_impl
-        .phase_finish(&phase_name.to_string_lossy());
+    unsafe {
+        let this = this as *mut ProgressMonitor;
+        let phase_name = CStr::from_ptr(phaseName);
+        this.as_mut()
+            .unwrap()
+            .rust_impl
+            .phase_finish(&phase_name.to_string_lossy());
+    }
 }
 
 /// Bridges to [`trtx_sys::nvinfer1::IProgressMonitor`]; C++ [`nvinfer1::v_1_0::IProgressMonitor`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1v__1__0_1_1_i_progress_monitor.html).
@@ -244,11 +250,13 @@ unsafe extern "system" fn GpuAllocator_allocateAsync(
     flags: u32,
     cuda_stream: *mut std::ffi::c_void,
 ) -> *mut std::ffi::c_void {
-    let this = this as *const GpuAllocator;
-    this.as_ref()
-        .unwrap()
-        .rust_impl
-        .allocate_async(size, alignment, flags, cuda_stream)
+    unsafe {
+        let this = this as *const GpuAllocator;
+        this.as_ref()
+            .unwrap()
+            .rust_impl
+            .allocate_async(size, alignment, flags, cuda_stream)
+    }
 }
 #[allow(non_snake_case)]
 unsafe extern "system" fn GpuAllocator_reallocate(
@@ -257,11 +265,13 @@ unsafe extern "system" fn GpuAllocator_reallocate(
     alignment: u64,
     new_size: u64,
 ) -> *mut std::ffi::c_void {
-    let this = this as *const GpuAllocator;
-    this.as_ref()
-        .unwrap()
-        .rust_impl
-        .reallocate(memory, alignment, new_size)
+    unsafe {
+        let this = this as *const GpuAllocator;
+        this.as_ref()
+            .unwrap()
+            .rust_impl
+            .reallocate(memory, alignment, new_size)
+    }
 }
 #[allow(non_snake_case)]
 unsafe extern "system" fn GpuAllocator_deallocateAsync(
@@ -269,11 +279,13 @@ unsafe extern "system" fn GpuAllocator_deallocateAsync(
     memory: *mut std::ffi::c_void,
     cuda_stream: *mut std::ffi::c_void,
 ) -> bool {
-    let this = this as *const GpuAllocator;
-    this.as_ref()
-        .unwrap()
-        .rust_impl
-        .deallocate_async(memory, cuda_stream)
+    unsafe {
+        let this = this as *const GpuAllocator;
+        this.as_ref()
+            .unwrap()
+            .rust_impl
+            .deallocate_async(memory, cuda_stream)
+    }
 }
 
 /// Bridges to [`trtx_sys::nvinfer1::IGpuAllocator`]; C++ [`nvinfer1::v_1_0::IGpuAllocator`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1v__1__0_1_1_i_gpu_allocator.html).
@@ -356,14 +368,14 @@ pub trait AllocateGpu: Send + Sync {
 /// C callbacks for ErrorRecorderSubclass (bridge to Rust). `this` is `*mut RefCell<ErrorRecorder>`.
 #[allow(non_snake_case)]
 unsafe extern "system" fn ErrorRecorder_getNbErrors(this: *mut ErrorRecorder) -> i32 {
-    this.as_ref().unwrap().rust_impl.nb_errors()
+    unsafe { this.as_ref().unwrap().rust_impl.nb_errors() }
 }
 #[allow(non_snake_case)]
 unsafe extern "system" fn ErrorRecorder_getErrorCode(
     this: *const ErrorRecorder,
     error_idx: i32,
 ) -> i32 {
-    this.as_ref().unwrap().rust_impl.error_code(error_idx) as i32
+    unsafe { this.as_ref().unwrap().rust_impl.error_code(error_idx) as i32 }
 }
 #[allow(non_snake_case)]
 unsafe extern "system" fn ErrorRecorder_getErrorDesc(
@@ -372,24 +384,28 @@ unsafe extern "system" fn ErrorRecorder_getErrorDesc(
     out_buf: *mut ::std::os::raw::c_char,
     out_buf_size: usize,
 ) {
-    if out_buf.is_null() || out_buf_size == 0 {
-        return;
-    }
-    let desc = this.as_ref().unwrap().rust_impl.error_desc(error_idx);
-    let bytes = desc.to_bytes_with_nul();
-    let copy_len = (bytes.len()).min(out_buf_size);
-    std::ptr::copy_nonoverlapping(bytes.as_ptr(), out_buf as *mut u8, copy_len);
-    if copy_len < out_buf_size {
-        *out_buf.add(copy_len) = 0;
+    unsafe {
+        if out_buf.is_null() || out_buf_size == 0 {
+            return;
+        }
+        let desc = this.as_ref().unwrap().rust_impl.error_desc(error_idx);
+        let bytes = desc.to_bytes_with_nul();
+        let copy_len = (bytes.len()).min(out_buf_size);
+        std::ptr::copy_nonoverlapping(bytes.as_ptr(), out_buf as *mut u8, copy_len);
+        if copy_len < out_buf_size {
+            *out_buf.add(copy_len) = 0;
+        }
     }
 }
 #[allow(non_snake_case)]
 unsafe extern "system" fn ErrorRecorder_hasOverflowed(this: *mut ErrorRecorder) -> bool {
-    this.as_ref().unwrap().rust_impl.has_overflowed()
+    unsafe { this.as_ref().unwrap().rust_impl.has_overflowed() }
 }
 #[allow(non_snake_case)]
 unsafe extern "system" fn ErrorRecorder_clear(this: *mut ErrorRecorder) {
-    this.as_mut().unwrap().rust_impl.clear();
+    unsafe {
+        this.as_mut().unwrap().rust_impl.clear();
+    }
 }
 #[allow(non_snake_case)]
 unsafe extern "system" fn ErrorRecorder_reportError(
@@ -397,32 +413,34 @@ unsafe extern "system" fn ErrorRecorder_reportError(
     val: i32,
     desc: *const ::std::os::raw::c_char,
 ) -> bool {
-    let desc_str = CStr::from_ptr(desc).to_string_lossy();
-    this.as_mut().unwrap().rust_impl.report_error(
-        match val {
-            0 => ErrorCode::kSUCCESS,
-            1 => ErrorCode::kUNSPECIFIED_ERROR,
-            2 => ErrorCode::kINTERNAL_ERROR,
-            3 => ErrorCode::kINVALID_ARGUMENT,
-            4 => ErrorCode::kINVALID_CONFIG,
-            5 => ErrorCode::kFAILED_ALLOCATION,
-            6 => ErrorCode::kFAILED_INITIALIZATION,
-            7 => ErrorCode::kFAILED_EXECUTION,
-            8 => ErrorCode::kFAILED_COMPUTATION,
-            9 => ErrorCode::kINVALID_STATE,
-            10 => ErrorCode::kUNSUPPORTED_STATE,
-            _ => ErrorCode::kUNSPECIFIED_ERROR,
-        },
-        &desc_str,
-    )
+    unsafe {
+        let desc_str = CStr::from_ptr(desc).to_string_lossy();
+        this.as_mut().unwrap().rust_impl.report_error(
+            match val {
+                0 => ErrorCode::kSUCCESS,
+                1 => ErrorCode::kUNSPECIFIED_ERROR,
+                2 => ErrorCode::kINTERNAL_ERROR,
+                3 => ErrorCode::kINVALID_ARGUMENT,
+                4 => ErrorCode::kINVALID_CONFIG,
+                5 => ErrorCode::kFAILED_ALLOCATION,
+                6 => ErrorCode::kFAILED_INITIALIZATION,
+                7 => ErrorCode::kFAILED_EXECUTION,
+                8 => ErrorCode::kFAILED_COMPUTATION,
+                9 => ErrorCode::kINVALID_STATE,
+                10 => ErrorCode::kUNSUPPORTED_STATE,
+                _ => ErrorCode::kUNSPECIFIED_ERROR,
+            },
+            &desc_str,
+        )
+    }
 }
 #[allow(non_snake_case)]
 unsafe extern "system" fn ErrorRecorder_incRefCount(this: *mut ErrorRecorder) -> i32 {
-    this.as_mut().unwrap().rust_impl.inc_ref_count()
+    unsafe { this.as_mut().unwrap().rust_impl.inc_ref_count() }
 }
 #[allow(non_snake_case)]
 unsafe extern "system" fn ErrorRecorder_decRefCount(this: *mut ErrorRecorder) -> i32 {
-    this.as_mut().unwrap().rust_impl.dec_ref_count()
+    unsafe { this.as_mut().unwrap().rust_impl.dec_ref_count() }
 }
 
 /// Bridges to [`trtx_sys::nvinfer1::IErrorRecorder`]; C++ [`nvinfer1::v_1_0::IErrorRecorder`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1v__1__0_1_1_i_error_recorder.html).
@@ -505,21 +523,23 @@ unsafe extern "system" fn DebugListener_processDebugTensor(
     name: *const std::ffi::c_char,
     stream: *mut std::ffi::c_void,
 ) -> bool {
-    let this = this as *const DebugListener;
-    let name = (!name.is_null()).then(|| CStr::from_ptr(name));
-    let name = name.map(|s| s.to_string_lossy());
-    this.as_ref()
-        .unwrap()
-        .rust_impl
-        .process_debug_tensor(
-            addr,
-            location.into(),
-            type_.into(),
-            shape.as_ref().unwrap(),
-            name.as_deref(),
-            stream,
-        )
-        .is_ok()
+    unsafe {
+        let this = this as *const DebugListener;
+        let name = (!name.is_null()).then(|| CStr::from_ptr(name));
+        let name = name.map(|s| s.to_string_lossy());
+        this.as_ref()
+            .unwrap()
+            .rust_impl
+            .process_debug_tensor(
+                addr,
+                location.into(),
+                type_.into(),
+                shape.as_ref().unwrap(),
+                name.as_deref(),
+                stream,
+            )
+            .is_ok()
+    }
 }
 
 /// Bridges to [`trtx_sys::nvinfer1::IDebugListener`]; C++ [`nvinfer1::v_1_0::IDebugListener`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1v__1__0_1_1_i_debug_listener.html).
@@ -590,16 +610,18 @@ unsafe extern "system" fn Profiler_reportLayerTime(
     layerName: *const ::std::os::raw::c_char,
     ms: f32,
 ) {
-    let this = this as *mut Profiler;
-    let name = if layerName.is_null() {
-        std::borrow::Cow::Borrowed("")
-    } else {
-        CStr::from_ptr(layerName).to_string_lossy()
-    };
-    this.as_ref()
-        .unwrap()
-        .rust_impl
-        .report_layer_time(name.as_ref(), ms);
+    unsafe {
+        let this = this as *mut Profiler;
+        let name = if layerName.is_null() {
+            std::borrow::Cow::Borrowed("")
+        } else {
+            CStr::from_ptr(layerName).to_string_lossy()
+        };
+        this.as_ref()
+            .unwrap()
+            .rust_impl
+            .report_layer_time(name.as_ref(), ms);
+    }
 }
 
 /// Bridges to [`trtx_sys::nvinfer1::IProfiler`]; C++ [`nvinfer1::v_1_0::IProfiler`](https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/_static/c-api/classnvinfer1_1_1v__1__0_1_1_i_profiler.html).

@@ -378,16 +378,19 @@ impl<'logger, 'engine> Refitter<'logger, 'engine> {
         &mut self,
         cuda_stream: *mut std::ffi::c_void,
     ) -> Result<()> {
-        if self
-            .inner
-            .pin_mut()
-            .refitCudaEngineAsync(cuda_stream as *mut _)
-        {
-            Ok(())
-        } else {
-            Err(Error::Runtime(
-                "refitCudaEngineAsync failed (validation or getMissingWeights != 0)".to_string(),
-            ))
+        unsafe {
+            if self
+                .inner
+                .pin_mut()
+                .refitCudaEngineAsync(cuda_stream as *mut _)
+            {
+                Ok(())
+            } else {
+                Err(Error::Runtime(
+                    "refitCudaEngineAsync failed (validation or getMissingWeights != 0)"
+                        .to_string(),
+                ))
+            }
         }
     }
 

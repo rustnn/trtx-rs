@@ -36,8 +36,10 @@ impl<'builder> OptimizationProfile<'builder> {
     /// # Safety
     /// The CUDA stream and any owning green context must remain valid until the build completes.
     pub unsafe fn set_profile_stream(&mut self, stream: *mut std::ffi::c_void) {
-        if !cfg!(feature = "mock_runtime") {
-            self.inner.as_mut().setProfileStream(stream.cast());
+        unsafe {
+            if !cfg!(feature = "mock_runtime") {
+                self.inner.as_mut().setProfileStream(stream.cast());
+            }
         }
     }
 

@@ -511,19 +511,21 @@ impl<'engine> CudaEngine<'engine> {
         stream_reader: Pin<&mut StreamReaderV2>,
         stream: *mut c_void,
     ) -> Result<()> {
-        if cfg!(feature = "mock_runtime") {
-            return Ok(());
-        }
-        let loaded = self
-            .inner
-            .pin_mut()
-            .loadWeightsAsync(stream_reader.as_trt_stream_reader(), stream.cast());
-        if loaded {
-            Ok(())
-        } else {
-            Err(Error::Runtime(
-                "Failed to enqueue deferred engine weight loading".to_string(),
-            ))
+        unsafe {
+            if cfg!(feature = "mock_runtime") {
+                return Ok(());
+            }
+            let loaded = self
+                .inner
+                .pin_mut()
+                .loadWeightsAsync(stream_reader.as_trt_stream_reader(), stream.cast());
+            if loaded {
+                Ok(())
+            } else {
+                Err(Error::Runtime(
+                    "Failed to enqueue deferred engine weight loading".to_string(),
+                ))
+            }
         }
     }
 

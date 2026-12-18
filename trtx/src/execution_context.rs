@@ -47,20 +47,22 @@ impl<'engine> ExecutionContext<'engine> {
         execution_context: *mut nvinfer1::IExecutionContext,
         config: Option<Arc<RuntimeConfig<'engine>>>,
     ) -> Result<Self> {
-        #[cfg(not(feature = "mock_runtime"))]
-        if execution_context.is_null() {
-            return Err(Error::Runtime(
-                "Failed to create ExecutionContext".to_string(),
-            ));
+        unsafe {
+            #[cfg(not(feature = "mock_runtime"))]
+            if execution_context.is_null() {
+                return Err(Error::Runtime(
+                    "Failed to create ExecutionContext".to_string(),
+                ));
+            }
+            Ok(ExecutionContext {
+                _engine: Default::default(),
+                _config: config,
+                debug_listener: None,
+                error_recorder: None,
+                profiler: None,
+                inner: UniquePtr::from_raw(execution_context),
+            })
         }
-        Ok(ExecutionContext {
-            _engine: Default::default(),
-            _config: config,
-            debug_listener: None,
-            error_recorder: None,
-            profiler: None,
-            inner: UniquePtr::from_raw(execution_context),
-        })
     }
 
     /// See [nvinfer1::IExecutionContext::setProfiler].
@@ -356,23 +358,25 @@ impl<'engine> ExecutionContext<'engine> {
         name: &str,
         data: *mut std::ffi::c_void,
     ) -> Result<()> {
-        #[cfg(not(feature = "mock_runtime"))]
-        {
-            if self.inner.is_null() {
-                return Err(Error::Runtime("Invalid execution context".to_string()));
+        unsafe {
+            #[cfg(not(feature = "mock_runtime"))]
+            {
+                if self.inner.is_null() {
+                    return Err(Error::Runtime("Invalid execution context".to_string()));
+                }
+                let name_cstr = std::ffi::CString::new(name)?;
+                let success = self
+                    .inner
+                    .pin_mut()
+                    .setTensorAddress(name_cstr.as_ptr(), data as *mut _);
+                if !success {
+                    return Err(Error::FailedToSetTensorAddress {
+                        tensor_name: name.to_string(),
+                    });
+                }
             }
-            let name_cstr = std::ffi::CString::new(name)?;
-            let success = self
-                .inner
-                .pin_mut()
-                .setTensorAddress(name_cstr.as_ptr(), data as *mut _);
-            if !success {
-                return Err(Error::FailedToSetTensorAddress {
-                    tensor_name: name.to_string(),
-                });
-            }
+            Ok(())
         }
-        Ok(())
     }
 
     /// See [nvinfer1::IExecutionContext::getTensorAddress].
@@ -537,17 +541,19 @@ impl<'engine> ExecutionContext<'engine> {
     ///
     /// See [nvinfer1::IExecutionContext::enqueueV3]
     pub unsafe fn enqueue_v3(&mut self, cuda_stream: *mut std::ffi::c_void) -> Result<()> {
-        #[cfg(not(feature = "mock_runtime"))]
-        {
-            if self.inner.is_null() {
-                return Err(Error::Runtime("Invalid execution context".to_string()));
+        unsafe {
+            #[cfg(not(feature = "mock_runtime"))]
+            {
+                if self.inner.is_null() {
+                    return Err(Error::Runtime("Invalid execution context".to_string()));
+                }
+                let success = self.inner.pin_mut().enqueueV3(cuda_stream as *mut _);
+                if !success {
+                    return Err(Error::Runtime("Failed to enqueue inference".to_string()));
+                }
             }
-            let success = self.inner.pin_mut().enqueueV3(cuda_stream as *mut _);
-            if !success {
-                return Err(Error::Runtime("Failed to enqueue inference".to_string()));
-            }
+            Ok(())
         }
-        Ok(())
     }
 
     #[cfg(feature = "v_1_4")]
@@ -557,12 +563,14 @@ impl<'engine> ExecutionContext<'engine> {
     /// `comm` must be a pointer to a valid NCCL communicator and follow valid NCCL/CUDA
     /// usage
     pub unsafe fn set_communicator(&mut self, comm: *mut std::ffi::c_void) -> Result<()> {
-        if self.inner.pin_mut().setCommunicator(comm as *mut _) {
-            Ok(())
-        } else {
-            Err(Error::FailedToSetProperty(
-                crate::error::PropertySetAttempt::ExecutionContextNcclCommunicator,
-            ))
+        unsafe {
+            if self.inner.pin_mut().setCommunicator(comm as *mut _) {
+                Ok(())
+            } else {
+                Err(Error::FailedToSetProperty(
+                    crate::error::PropertySetAttempt::ExecutionContextNcclCommunicator,
+                ))
+            }
         }
     }
 }
