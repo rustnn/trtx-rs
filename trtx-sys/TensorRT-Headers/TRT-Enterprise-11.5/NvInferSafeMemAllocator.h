@@ -82,6 +82,7 @@ enum class MemoryUsage : uint32_t
 //!
 //! \warning The lifetime of an ISafeMemAllocator object must exceed that of all objects that use it.
 //!
+// coverity[misra_cpp_2023_rule_15_0_1_violation] TID-5115 allowed for ISafeMemAllocator {$nv-internal-release}
 class ISafeMemAllocator
 {
 public:

@@ -4,7 +4,9 @@
     not(feature = "mock_runtime")
 ))]
 
-use trtx::{Builder, DLAWorkspaceAllocationStrategy, DataType, Logger, Runtime};
+use trtx::{Builder, Logger};
+#[cfg(not(feature = "enterprise"))]
+use trtx::{DLAWorkspaceAllocationStrategy, DataType, Runtime};
 
 #[test]
 #[cfg(not(feature = "enterprise"))]

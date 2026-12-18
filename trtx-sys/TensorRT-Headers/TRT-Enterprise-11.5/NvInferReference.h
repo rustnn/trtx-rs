@@ -127,10 +127,13 @@ protected:
 //! \param remoteConfig Opaque connection token for the remote target that runs the engine's kernels,
 //!                     in ssh://user[:pass]@host[:port]?remote_exec_path=<path>[&remote_lib_path=<path>]
 //!                     form. Must not be empty: remote is the only supported target location.
+//! \param companionSo  The engine's companion library (`<engine>.so`), carrying the host launch code. May be
+//!                     nullptr for an engine packaged without one.
+//! \param companionSoSize Size of \p companionSo in bytes. Must be 0 exactly when \p companionSo is nullptr.
 //!
 extern "C" nvinfer2::safe::ErrorCode createReferenceChecker(IReferenceChecker*& irc,
     nvinfer2::safe::ISafeRecorder& recorder, void const* engineBlob, int64_t engineBlobSize, void const* checkerBlob,
-    int64_t checkerBlobSize, char const* remoteConfig) noexcept;
+    int64_t checkerBlobSize, char const* remoteConfig, void const* companionSo, int64_t companionSoSize) noexcept;
 
 } // namespace reference
 

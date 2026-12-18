@@ -2804,10 +2804,17 @@ impl<'network> NetworkDefinition<'network> {
             tensor_dbg(self, input),
             tensor_dbg(self, axes)
         );
+        #[cfg(not(feature = "v_1_8"))]
         let layer_ptr = self
             .inner
             .pin_mut()
             .addSqueeze(input.pin_mut(), axes.pin_mut());
+        #[cfg(feature = "v_1_8")]
+        let layer_ptr = unsafe {
+            self.inner
+                .pin_mut()
+                .addSqueezeV2(input.pin_mut(), axes.as_mut())
+        };
         SqueezeLayer::new(self.inner.as_ptr(), layer_ptr)
     }
 
@@ -2817,10 +2824,17 @@ impl<'network> NetworkDefinition<'network> {
     /// Zero-sized dimensions are retained.
     pub fn add_squeeze_all(&mut self, input: &Tensor) -> Result<SqueezeLayer<'network>> {
         check_network!(self, input);
+        #[cfg(not(feature = "v_1_8"))]
         let layer_ptr = unsafe {
             self.inner
                 .pin_mut()
                 .addSqueeze1(input.pin_mut(), std::ptr::null_mut())
+        };
+        #[cfg(feature = "v_1_8")]
+        let layer_ptr = unsafe {
+            self.inner
+                .pin_mut()
+                .addSqueezeV2(input.pin_mut(), std::ptr::null_mut())
         };
         SqueezeLayer::new(self.inner.as_ptr(), layer_ptr)
     }

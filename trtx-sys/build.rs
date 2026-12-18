@@ -36,7 +36,9 @@ fn parse_trt_rtx_version_from_nvinfer_version_h(version_h: &Path) -> Option<RtxH
 }
 
 fn trt_version_suffix_from_feature_flags() -> &'static str {
-    if cfg!(feature = "v_1_7") {
+    if cfg!(feature = "v_1_8") {
+        "_1_8"
+    } else if cfg!(feature = "v_1_7") {
         "_1_7"
     } else if cfg!(feature = "v_1_6") {
         "_1_6"
@@ -311,7 +313,9 @@ fn main() {
     println!("cargo:rerun-if-env-changed=CARGO_FEATURE_LINK_TENSORRT_RTX");
     println!("cargo:rerun-if-env-changed=CARGO_FEATURE_LINK_TENSORRT_ONNXPARSER");
 
-    let trt_version = if cfg!(feature = "v_1_7") {
+    let trt_version = if cfg!(feature = "v_1_8") {
+        "1.8"
+    } else if cfg!(feature = "v_1_7") {
         "1.7"
     } else if cfg!(feature = "v_1_6") {
         "1.6"
@@ -322,7 +326,7 @@ fn main() {
     } else if cfg!(feature = "v_1_3") {
         "1.3"
     } else {
-        panic!("No version feature enabled! Need to at least enable v_1_3, v_1_4, v_1_5, v_1_6 or v_1_7");
+        panic!("No version feature enabled! Need to at least enable v_1_3, v_1_4, v_1_5, v_1_6, v_1_7, or v_1_8");
     };
 
     let header_overwrite = env::var("TENSORRT_INCLUDE_DIR").ok();
@@ -347,7 +351,7 @@ fn main() {
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(if cfg!(feature = "enterprise") {
-                format!("{crate_root}/TensorRT-Headers/TRT-Enterprise-11.4")
+                format!("{crate_root}/TensorRT-Headers/TRT-Enterprise-11.5")
             } else {
                 format!("{crate_root}/TensorRT-Headers/TRT-RTX-{trt_version}")
             })

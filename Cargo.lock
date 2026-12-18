@@ -206,7 +206,7 @@ dependencies = [
  "bitflags",
  "cexpr",
  "clang-sys",
- "itertools 0.13.0",
+ "itertools 0.12.1",
  "log",
  "prettyplease 0.2.37",
  "proc-macro2",
@@ -874,15 +874,6 @@ name = "itertools"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ba291022dbbd398a455acf126c1e341954079855bc60dfdda641363bd6922569"
-dependencies = [
- "either",
-]
-
-[[package]]
-name = "itertools"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "413ee7dfc52ee1a4949ceeb7dbc8a33f2d6c088194d9f922fb8318faf1f01186"
 dependencies = [
  "either",
 ]
@@ -1629,7 +1620,7 @@ dependencies = [
 [[package]]
 name = "rustnn"
 version = "0.6.0"
-source = "git+https://github.com/rustnn/rustnn/?branch=main#49958f294bebcf288058d380ffc6fe4bc8fae049"
+source = "git+https://github.com/rustnn/rustnn/?branch=update-trtx-1.8#26bd1810b985a359b89b56ba5841a834d3932fda"
 dependencies = [
  "base64 0.23.1",
  "bytemuck",
@@ -2076,7 +2067,7 @@ dependencies = [
 
 [[package]]
 name = "trtexec-rs"
-version = "0.10.0+rtx1.7"
+version = "0.11.0+rtx1.8"
 dependencies = [
  "anyhow",
  "clap",
@@ -2097,7 +2088,7 @@ dependencies = [
 
 [[package]]
 name = "trtx"
-version = "0.10.0+rtx1.7"
+version = "0.11.0+rtx1.8"
 dependencies = [
  "autocxx",
  "cudarc",
@@ -2112,7 +2103,7 @@ dependencies = [
 
 [[package]]
 name = "trtx-sys"
-version = "0.10.0+rtx1.7"
+version = "0.11.0+rtx1.8"
 dependencies = [
  "autocxx",
  "autocxx-build",
