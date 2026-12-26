@@ -2039,13 +2039,7 @@ impl<'network> NetworkDefinition<'network> {
         let dims_struct = trtx_sys::Dims::from_slice(dims);
         let weights_struct = trtx_sys::nvinfer1::Weights::new_with_type(
             data_type.into(),
-            {
-                self.small_copied_weights.push(weights);
-                self.small_copied_weights
-                    .last()
-                    .expect("can't be empty. we just pushed")
-                    .as_ptr()
-            } as *const std::ffi::c_void,
+            { self.small_copied_weights.push_mut(weights).as_ptr() } as *const std::ffi::c_void,
             element_count,
         );
         let ptr = weights_struct.values;
@@ -2094,10 +2088,8 @@ impl<'network> NetworkDefinition<'network> {
                 data_type.into(),
                 if let Some(weights) = weights {
                     if copy {
-                        self.small_copied_weights.push(weights.to_vec());
                         self.small_copied_weights
-                            .last()
-                            .expect("can't be empty. we just pushed")
+                            .push_mut(weights.to_vec())
                             .as_ptr()
                     } else {
                         weights.as_ptr()
