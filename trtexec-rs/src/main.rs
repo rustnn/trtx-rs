@@ -82,13 +82,21 @@ fn digest_hex(digest: &md5::Digest) -> String {
 fn is_webnn_path(path: &Path) -> bool {
     matches!(
         path.extension().and_then(|extension| extension.to_str()),
-        Some("json" | "webnn")
+        Some("webnn")
     )
 }
 
-fn validate_weights_as_inputs(enabled: bool, inputs: &[impl AsRef<Path>]) -> Result<()> {
-    if enabled && (inputs.is_empty() || inputs.iter().any(|path| !is_webnn_path(path.as_ref()))) {
-        bail!("--weights-as-inputs is only valid with WebNN (.webnn or .json) input files");
+fn validate_model_inputs(weights_as_inputs: bool, inputs: &[impl AsRef<Path>]) -> Result<()> {
+    if let Some(path) = inputs.iter().map(AsRef::as_ref).find(|path| {
+        path.extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+    }) {
+        bail!("Unsupported model {}. Use .webnn or .onnx", path.display());
+    }
+    if weights_as_inputs
+        && (inputs.is_empty() || inputs.iter().any(|path| !is_webnn_path(path.as_ref())))
+    {
+        bail!("--weights-as-inputs is only valid with WebNN (.webnn) input files");
     }
     Ok(())
 }
@@ -174,7 +182,7 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
-    validate_weights_as_inputs(args.weights_as_inputs, &args.inputs)?;
+    validate_model_inputs(args.weights_as_inputs, &args.inputs)?;
 
     // Send tracing/log events to nvtx
     let env_filter = tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
@@ -489,4 +497,22 @@ fn main() -> Result<()> {
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn model_inputs_are_checked_before_engine_lookup() {
+        for promote in [true, false] {
+            validate_model_inputs(promote, &["a.webnn", "b.webnn"]).unwrap();
+            for path in ["graph.json", "graph.JSON"] {
+                assert!(validate_model_inputs(promote, &["a.webnn", path]).is_err());
+            }
+        }
+        validate_model_inputs(false, &["a.webnn", "b.onnx"]).unwrap();
+        assert!(validate_model_inputs(true, &["a.webnn", "b.onnx"]).is_err());
+        assert!(validate_model_inputs(true, &["a.onnx"]).is_err());
+    }
 }

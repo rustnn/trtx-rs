@@ -6,7 +6,7 @@ use clap_complete::Shell;
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
 pub struct Args {
-    /// ONNX files or WebNN files to compile and execute
+    /// ONNX (.onnx) or WebNN (.webnn) files to compile and execute
     pub inputs: Vec<PathBuf>,
 
     /// Directory to store/cache engines
@@ -35,7 +35,7 @@ pub struct Args {
 
     /// Expose all WebNN constants as engine inputs
     ///
-    /// This option is only valid when every input is a WebNN (.webnn or .json) file.
+    /// This option is only valid when every input is a WebNN (.webnn) file.
     #[arg(long)]
     pub weights_as_inputs: bool,
 
