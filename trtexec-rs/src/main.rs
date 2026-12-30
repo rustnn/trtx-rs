@@ -14,7 +14,6 @@ use std::ffi::c_void;
 use std::fs::File;
 use std::io::{BufRead, Read, Write};
 use std::ops::Deref;
-use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::Ordering;
@@ -25,7 +24,7 @@ use trtx::host_memory::HostMemory;
 use trtx::{Builder, Logger, OnnxParser, ProfilingVerbosity};
 use trtx::{LayerInformationFormat, Runtime};
 
-use crate::cli::Args;
+use crate::cli::{Args, is_webnn_path, validate_model_inputs};
 use crate::profiler::{LayerProfilerReporter, LayerProfilerState, LayerTimingLogger};
 use crate::progress_monitor::ProgressMonitor;
 
@@ -77,28 +76,6 @@ fn resolve_dynamic_input_shape(
 
 fn digest_hex(digest: &md5::Digest) -> String {
     format!("{digest:x}")
-}
-
-fn is_webnn_path(path: &Path) -> bool {
-    matches!(
-        path.extension().and_then(|extension| extension.to_str()),
-        Some("webnn")
-    )
-}
-
-fn validate_model_inputs(weights_as_inputs: bool, inputs: &[impl AsRef<Path>]) -> Result<()> {
-    if let Some(path) = inputs.iter().map(AsRef::as_ref).find(|path| {
-        path.extension()
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
-    }) {
-        bail!("Unsupported model {}. Use .webnn or .onnx", path.display());
-    }
-    if weights_as_inputs
-        && (inputs.is_empty() || inputs.iter().any(|path| !is_webnn_path(path.as_ref())))
-    {
-        bail!("--weights-as-inputs is only valid with WebNN (.webnn) input files");
-    }
-    Ok(())
 }
 
 #[cfg(feature = "rustnn")]
@@ -497,22 +474,4 @@ fn main() -> Result<()> {
     }
 
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn model_inputs_are_checked_before_engine_lookup() {
-        for promote in [true, false] {
-            validate_model_inputs(promote, &["a.webnn", "b.webnn"]).unwrap();
-            for path in ["graph.json", "graph.JSON"] {
-                assert!(validate_model_inputs(promote, &["a.webnn", path]).is_err());
-            }
-        }
-        validate_model_inputs(false, &["a.webnn", "b.onnx"]).unwrap();
-        assert!(validate_model_inputs(true, &["a.webnn", "b.onnx"]).is_err());
-        assert!(validate_model_inputs(true, &["a.onnx"]).is_err());
-    }
 }

@@ -1,5 +1,6 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
+use anyhow::{Result, bail};
 use clap::Parser;
 use clap_complete::Shell;
 
@@ -65,4 +66,49 @@ pub struct Args {
     /// Write TensorRT layer timing profile JSON (trtexec-style); implies layer profiling
     #[arg(long, value_name = "PATH")]
     pub profile_json: Option<PathBuf>,
+}
+
+pub(super) fn is_webnn_path(path: &Path) -> bool {
+    matches!(
+        path.extension().and_then(|extension| extension.to_str()),
+        Some("webnn")
+    )
+}
+
+pub(super) fn validate_model_inputs(
+    weights_as_inputs: bool,
+    inputs: &[impl AsRef<Path>],
+) -> Result<()> {
+    if let Some(path) = inputs.iter().map(AsRef::as_ref).find(|path| {
+        path.extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+    }) {
+        bail!("Unsupported model {}. Use .webnn or .onnx", path.display());
+    }
+    if weights_as_inputs
+        && (inputs.is_empty() || inputs.iter().any(|path| !is_webnn_path(path.as_ref())))
+    {
+        bail!("--weights-as-inputs is only valid with WebNN (.webnn) input files");
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validate_model_inputs;
+
+    #[test]
+    fn validate_model_input_extensions() {
+        for promote in [true, false] {
+            validate_model_inputs(promote, &["a.webnn", "b.webnn"]).unwrap();
+            for path in ["graph.json", "graph.JSON"] {
+                assert!(validate_model_inputs(promote, &["a.webnn", path]).is_err());
+            }
+        }
+        validate_model_inputs(false, &["a.onnx"]).unwrap();
+        validate_model_inputs(false, &["a.webnn", "b.onnx"]).unwrap();
+        assert!(validate_model_inputs(true, &[] as &[&str]).is_err());
+        assert!(validate_model_inputs(true, &["a.webnn", "b.onnx"]).is_err());
+        assert!(validate_model_inputs(true, &["a.onnx"]).is_err());
+    }
 }

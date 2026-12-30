@@ -2089,6 +2089,7 @@ dependencies = [
  "nvtx",
  "rustnn",
  "serde_json",
+ "tempfile",
  "tracing",
  "tracing-subscriber",
  "trtx",
