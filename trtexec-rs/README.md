@@ -2,10 +2,11 @@
 
 This is a small tool that mimics [https://github.com/NVIDIA/TensorRT/tree/main/samples/trtexec](https://github.com/NVIDIA/TensorRT/tree/main/samples/trtexec).
 
-While the real `trtexec` runs ONNX files, `trtexec-rs` can run ONNX files or WebNN files [https://github.com/rustnn/webnn-graph/](https://github.com/rustnn/webnn-graph/).
-By leveraging [RustNN](https://github.com/rustnn/rustnn/) for the WebNN to trtx conversion we can test
-whether any changes in this repo would break RustNN.
-It's also possible to compare ONNX -> TRT vs ONNX -> WebNN -> TRT.
+While the real `trtexec` runs ONNX files, `trtexec-rs` can run both ONNX models (`.onnx`) and [WebNN graphs](https://github.com/rustnn/webnn-graph) (`.webnn`).
+The WebNN path uses [RustNN](https://github.com/rustnn/rustnn) to build the TensorRT-RTX network, so we can test whether changes in this repo break RustNN.
+
+Keep external SafeTensors weights beside the graph. Use [onnx2webnn](https://github.com/rustnn/onnx2webnn) to compare direct ONNX inference with the WebNN route.
+JSON inputs are rejected before engine cache lookup. JSON reports and API captures remain supported.
 
 ## Installation
 
@@ -30,7 +31,7 @@ Usage: trtexec-rs [OPTIONS] --engine-dir <ENGINE_DIR> [INPUTS]...
 
 Arguments:
   [INPUTS]...
-          ONNX files or WebNN files to compile and execute
+          ONNX (.onnx) or WebNN (.webnn) files to compile and execute
 
 Options:
       --engine-dir <ENGINE_DIR>
@@ -57,6 +58,9 @@ Options:
 
       --no-cache
           Don't use engines from cache
+
+      --weights-as-inputs
+          Expose all WebNN constants as engine inputs. Requires only .webnn inputs.
 
       --skip-inference
           Don't run inference
