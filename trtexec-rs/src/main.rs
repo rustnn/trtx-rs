@@ -14,7 +14,6 @@ use std::ffi::c_void;
 use std::fs::File;
 use std::io::{BufRead, Read, Write};
 use std::ops::Deref;
-use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::Ordering;
@@ -25,7 +24,7 @@ use trtx::host_memory::HostMemory;
 use trtx::{Builder, Logger, OnnxParser, ProfilingVerbosity};
 use trtx::{LayerInformationFormat, Runtime};
 
-use crate::cli::Args;
+use crate::cli::{Args, is_webnn_path, validate_model_inputs};
 use crate::profiler::{LayerProfilerReporter, LayerProfilerState, LayerTimingLogger};
 use crate::progress_monitor::ProgressMonitor;
 
@@ -77,20 +76,6 @@ fn resolve_dynamic_input_shape(
 
 fn digest_hex(digest: &md5::Digest) -> String {
     format!("{digest:x}")
-}
-
-fn is_webnn_path(path: &Path) -> bool {
-    matches!(
-        path.extension().and_then(|extension| extension.to_str()),
-        Some("json" | "webnn")
-    )
-}
-
-fn validate_weights_as_inputs(enabled: bool, inputs: &[impl AsRef<Path>]) -> Result<()> {
-    if enabled && (inputs.is_empty() || inputs.iter().any(|path| !is_webnn_path(path.as_ref()))) {
-        bail!("--weights-as-inputs is only valid with WebNN (.webnn or .json) input files");
-    }
-    Ok(())
 }
 
 #[cfg(feature = "rustnn")]
@@ -174,7 +159,7 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
-    validate_weights_as_inputs(args.weights_as_inputs, &args.inputs)?;
+    validate_model_inputs(args.weights_as_inputs, &args.inputs)?;
 
     // Send tracing/log events to nvtx
     let env_filter = tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
